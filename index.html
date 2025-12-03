@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Wildlife Catalog</title>
+    
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Reset and Base Styles */
+        :root {
+            --pixel-size: 4px;
+            --main-bg: #f5f5f5; /* Light mode BG */
+            --primary-color: #007bff;
+            --secondary-color: #ffc107;
+            --shadow-color: #1a1a1a; /* Dark mode borders/text */
+            --green-pixel: #4CAF50;
+            --red-pixel: #F44336;
+            --card-bg: white;
+            --counter-bg: #e0f7fa;
+        }
+
+        /* --- Dark Mode Overrides --- */
+        body.dark-mode {
+            --main-bg: #1a1a1a; /* Dark background */
+            --shadow-color: #f5f5f5; /* Light borders/text */
+            --primary-color: #6cace4; /* Lighter blue for visibility */
+            --secondary-color: #ffeb3b;
+            --card-bg: #2c2c2c;
+            --counter-bg: #333d47;
+            color: var(--shadow-color);
+        }
+
+        /* Applying the new variables */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--main-bg);
+            color: var(--shadow-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h1, h2 {
+            font-family: 'Press Start 2P', cursive;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- Pixel Aesthetic Core Styling --- */
+
+        .pixel-box {
+            background-color: var(--card-bg);
+            border: var(--pixel-size) solid var(--shadow-color);
+            box-shadow: var(--pixel-size) var(--pixel-size) 0px 0px var(--shadow-color);
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 0; /* Keep sharp corners for pixel style */
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .pixel-card {
+            transition: transform 0.1s, box-shadow 0.1s;
+            cursor: default;
+        }
+
+        .pixel-card:hover, .pixel-button:hover {
+            /* Simulate 'pushing in' effect on hover */
+            transform: translate(calc(var(--pixel-size) / 2), calc(var(--pixel-size) / 2));
+            box-shadow: calc(var(--pixel-size) / 2) calc(var(--pixel-size) / 2) 0px 0px var(--shadow-color);
+        }
+        
+        /* Buttons, Inputs, Select */
+        .pixel-button, button, input[type="text"], select {
+            font-family: 'Press Start 2P', cursive;
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: var(--shadow-color); /* Text color contrast in dark mode */
+            border: var(--pixel-size) solid var(--shadow-color);
+            box-shadow: var(--pixel-size) var(--pixel-size) 0px 0px var(--shadow-color);
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s, color 0.3s;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            min-width: 150px;
+            appearance: none;
+            -webkit-appearance: none;
+            border-radius: 0;
+        }
+        
+        /* Dark mode button text correction (must be light) */
+        body.dark-mode .pixel-button, body.dark-mode button {
+            color: var(--shadow-color); /* Light text on dark mode buttons */
+        }
+
+
+        input[type="text"], select {
+            background-color: var(--card-bg);
+            color: var(--shadow-color);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        .pixel-button:active, button:active {
+            transform: translate(var(--pixel-size), var(--pixel-size));
+            box-shadow: 0 0 0 0 var(--shadow-color);
+        }
+        
+        /* Specific Toggle Styling */
+        #theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            min-width: 50px;
+            padding: 8px 12px;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* --- Layout --- */
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 10px 0;
+            margin-bottom: 30px;
+        }
+
+        #pet-catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* --- Pet Card Styling --- */
+
+        .pet-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pet-card-content h3 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            margin: 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--shadow-color);
+        }
+
+        .rating-table {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .empty-star {
+            color: #ccc;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border: 2px solid var(--shadow-color);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+        }
+
+        .vaccinated {
+            background-color: var(--green-pixel);
+            color: white;
+        }
+
+        .not-vaccinated {
+            background-color: var(--red-pixel);
+            color: white;
+        }
+
+        /* --- Carousel Styling --- */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 200px; /* Fixed height for consistency */
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 2px solid var(--shadow-color); /* Pixel border for images */
+            box-shadow: 2px 2px 0px 0px var(--shadow-color);
+        }
+
+        .carousel-images {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .carousel-image {
+            min-width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ensures images cover the area */
+            display: block;
+        }
+
+        .carousel-buttons-wrapper {
+            position: absolute;
+            bottom: 5px; /* Position at the bottom */
+            left: 50%;
+            transform: translateX(-50%); /* Center horizontally */
+            display: flex; /* Use flexbox to center buttons */
+            gap: 5px; /* Small gap between buttons */
+            z-index: 10;
+        }
+
+        .carousel-button {
+            background-color: rgba(0, 0, 0, 0.4); /* Slightly transparent */
+            color: white;
+            border: 2px solid white; /* Pixel border for the button itself */
+            padding: 2px 6px; /* Smaller padding */
+            cursor: pointer;
+            font-size: 1rem; /* Smaller font size for arrows */
+            line-height: 1; /* Keep it compact */
+            user-select: none;
+            font-family: 'Press Start 2P', cursive;
+            border-radius: 0; /* Keep sharp corners */
+            box-shadow: none; /* No extra shadow on carousel buttons */
+            transition: background-color 0.2s, border-color 0.2s;
+            min-width: unset; /* Override default min-width for buttons */
+        }
+
+        .carousel-button:hover {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-color: var(--secondary-color); /* Highlight border on hover */
+            transform: translateY(-1px); /* Slight lift */
+            box-shadow: none;
+        }
+        .carousel-button:active {
+            transform: translate(1px, 1px); /* Pixel press effect */
+            box-shadow: none;
+        }
+
+
+        /* --- Finance Section --- */
+
+        .finance-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        @media (min-width: 900px) {
+            .finance-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .counter-section {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .counter-box {
+            text-align: center;
+            padding: 20px;
+            min-width: 250px;
+            background-color: var(--counter-bg); /* Light blue background for emphasis */
+        }
+        
+        .counter-box p {
+             font-family: 'Press Start 2P', cursive;
+             font-size: 0.65rem;
+             margin: 0 0 5px 0;
+             text-transform: uppercase;
+        }
+
+        .counter-box .total-amount {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        /* --- Spreadsheet Styling --- */
+        
+        .spreadsheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background-color: var(--card-bg);
+            transition: background-color 0.3s;
+        }
+
+        .spreadsheet-table th, .spreadsheet-table td {
+            border: 1px solid var(--shadow-color);
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .spreadsheet-table th {
+            background-color: var(--shadow-color);
+            color: var(--main-bg); /* Use main-bg for contrasting text color */
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spreadsheet-table tbody tr:nth-child(even) {
+            background-color: #f0f0f0;
+        }
+        
+        body.dark-mode .spreadsheet-table tbody tr:nth-child(even) {
+            background-color: #383838;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- DAY/NIGHT MODE TOGGLE --><button id="theme-toggle" class="pixel-button" onclick="toggleTheme()">☀️ / 🌙</button>
+
+        <h1>🐾 University Wildlife Watch 🐾</h1>
+        <p style="text-align: center; max-width: 600px; margin: 0 auto 40px; font-style: italic;">A catalog of our beloved campus animal residents and the generous support they receive.</p>
+
+        <!-- --- Filter Section --- --><div class="pixel-box">
+            <h2 style="font-size: 1.2rem;">Find a Friend</h2>
+            <div class="filter-controls">
+                <input type="text" id="search-name" placeholder="Search by Name..." onkeyup="filterPets()">
+                <select id="filter-type" onchange="filterPets()">
+                    <option value="">Filter by Type (All)</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Dog">Dog</option>
+                    <option value="Bird">Bird</option>
+                    <option value="Squirrel">Squirrel</option>
+                    <option value="Rabbit">Rabbit</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- --- Pet Catalog Section --- --><div id="pet-catalog">
+            <!-- Pet Cards will be injected here by JavaScript --></div>
+
+        <!-- --- Finance and Donor Section --- --><h2 style="margin-top: 50px;">Fundraising Transparency</h2>
+
+        <!-- Counters --><div class="counter-section">
+            <div id="total-donations-counter" class="pixel-box counter-box">
+                <p>Total Historic Donations</p>
+                <span class="total-amount" id="donations-total">৳0.00</span>
+            </div>
+            <div id="total-spendings-counter" class="pixel-box counter-box">
+                <p>Total Money Spent</p>
+                <span class="total-amount" id="spendings-total">৳0.00</span>
+            </div>
+        </div>
+        
+        <div class="finance-grid">
+            <!-- Donor Spreadsheet --><div class="pixel-box">
+                <h3 style="font-size: 1rem; font-family: 'Press Start 2P', cursive; margin-top: 0;">Donor Hall of Fame</h3>
+                <table class="spreadsheet-table">
+                    <thead>
+                        <tr>
+                            <th>Donor Name/ID</th>
+                            <th>Txn ID</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donor-table-body">
+                        <!-- Donor data injected here --></tbody>
+                </table>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="pixel-button" id="see-more-donors" onclick="toggleDonors()">See All Donors</button>
+                </div>
+            </div>
+
+            <!-- Spendings Spreadsheet -->
+            <div class="pixel-box">
+                <h3 style="font-size: 1rem; font-family: 'Press Start 2P', cursive; margin-top: 0;">Spending Log</h3>
+                <table class="spreadsheet-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Reason</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spending-table-body">
+                        <!-- Spending data injected here --></tbody>
+                </table>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="pixel-button" id="see-more-spendings" onclick="toggleSpendings()">See All Spendings</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA SETUP ---
+        
+        // Pet Data - UPDATED with vaccinationDate and dewormingDate
+        const ALL_PETS = [
+            { 
+                name: "Mittens", 
+                type: "Cat", 
+                location: "Library Quad", 
+                food: "Canned Tuna", 
+                vaccinated: true, 
+                friendliness: 5, 
+                vaccinationDate: "2024-09-15", // NEW
+                dewormingDate: "2024-10-01", // NEW
+                imageUrls: [
+                    "https://www.purina.co.uk/sites/default/files/2022-07/Maltese-cat.jpeg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1200px-Cat03.jpg",
+                    "https://icatcare.org/app/uploads/2018/07/Thinking-of-getting-a-cat.png",
+                ]
+            },
+            { 
+                name: "Sir Barksalot", 
+                type: "Dog", 
+                location: "Sports Field", 
+                food: "Peanut Butter", 
+                vaccinated: false, 
+                friendliness: 3, 
+                vaccinationDate: "2023-11-05", // NEW
+                dewormingDate: "2024-07-20", // NEW
+                imageUrls: [
+                    "https://hips.hearstapps.com/hmg-prod/images/dog-puppy-on-garden-royalty-free-image-1586966191.jpg",
+                    "https://www.helpguide.org/wp-content/uploads/sites/2/2023/02/golden-retriever-dog-with-stick-in-mouth.jpeg",
+                    "https://cdn.britannica.com/79/232779-050-6B0411D7/French-Bulldog-dog.jpg",
+                ]
+            },
+            { 
+                name: "Sammy", 
+                type: "Squirrel", 
+                location: "Oak Tree near Dorms", 
+                food: "Acorns", 
+                vaccinated: true, 
+                friendliness: 2, 
+                vaccinationDate: "2024-05-10", // NEW
+                dewormingDate: "2024-09-01", // NEW
+                imageUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Squirrel_on_tree.jpg/1200px-Squirrel_on_tree.jpg",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_x18Qn6QY2rJv1R2yS3O5k1P6-n4-5zVjYw&s",
+                    "https://www.treehugger.com/thmb/pX6h8G8bI19w_N_3xP_G1S3oU40=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/squirrel-on-branch-close-up-165595992-5813333ce3264fc99dd81255ee83f6f3.jpg"
+                ]
+            },
+            { 
+                name: "Professor Chirps", 
+                type: "Bird", 
+                location: "Clock Tower", 
+                food: "Seeds", 
+                vaccinated: true, 
+                friendliness: 4, 
+                vaccinationDate: "N/A", // Example of missing data
+                dewormingDate: "2024-08-15", // NEW
+                imageUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Australische_Grasparkiet.jpg/1200px-Australische_Grasparkiet.jpg",
+                    "https://www.allaboutbirds.org/guide/assets/photo/60341161-480px.jpg",
+                    "https://static.scientificamerican.com/blogs/cache/file/7A95914E-A5CD-4889-BA30B74C972C3F87_source.jpg",
+                ]
+            },
+            { 
+                name: "Leo", 
+                type: "Cat", 
+                location: "Student Union", 
+                food: "Chicken Bits", 
+                vaccinated: true, 
+                friendliness: 5, 
+                vaccinationDate: "2024-10-01", // NEW
+                dewormingDate: "2024-11-01", // NEW
+                imageUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/4/4d/Cat_November_2010-1a.jpg",
+                    "https://i.natgeofe.com/n/548467d8-c5f1-4555-930b-d8a39746c720/NationalGeographic_2572187_square.jpg",
+                    "https://cdn.mos.cms.futurecdn.net/VSy6kJDNq2pSXcgrh6whtg-1200-80.jpg"
+                ]
+            },
+            { 
+                name: "Rocky", 
+                type: "Rabbit", 
+                location: "Grotto", 
+                food: "Cabbage", 
+                vaccinated: false, 
+                friendliness: 1, 
+                vaccinationDate: "N/A", // Example of missing data
+                dewormingDate: "N/A", // Example of missing data
+                imageUrls: [
+                    "https://hips.hearstapps.com/hmg-prod/images/cute-photos-of-bunnies-1554740049.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Rabbit.jpg/1200px-Rabbit.jpg",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhH0pCq7p327mYl3P2Q8s5t0B0v4h0J7W3pQ&s",
+                ]
+            },
+        ];
+
+        // Financial Data - Latest transactions at the top
+        const ALL_DONATIONS = [
+            { name: "A. Smith", id: "T00938", date: "2024-10-31", amount: 15.00 },
+            { name: "J. Doe", id: "T00937", date: "2024-10-30", amount: 50.00 },
+            { name: "C. Vargus", id: "T00936", date: "2024-10-30", amount: 25.00 },
+            { name: "Anon 144", id: "T00935", date: "2024-10-29", amount: 100.00 },
+            { name: "K. Chen", id: "T00934", date: "2024-10-29", amount: 5.00 },
+            // Older entries (visible after 'See More')
+            { name: "P. Sharma", id: "T00933", date: "2024-10-28", amount: 20.00 },
+            { name: "L. Kim", id: "T00932", date: "2024-10-27", amount: 75.00 },
+            { name: "R. Bell", id: "T00931", date: "2024-10-26", amount: 30.00 },
+            { name: "G. Lopez", id: "T00930", date: "2024-10-25", amount: 10.00 },
+            { name: "M. White", id: "T00929", date: "2024-10-24", amount: 50.00 },
+        ];
+        
+        const ALL_SPENDINGS = [
+            { date: "2024-10-30", reason: "Specialized Cat Food (Mittens)", amount: 35.50 },
+            { date: "2024-10-29", reason: "Vet Visit (Sammy)", amount: 120.00 },
+            { date: "2024-10-25", reason: "Vaccines and Deworming", amount: 75.00 },
+            { date: "2024-10-20", reason: "Winter Shelter Supplies", amount: 95.00 },
+            { date: "2024-10-15", reason: "First Aid Kit Restock", amount: 45.99 },
+            { date: "2024-10-10", reason: "Kennel Cleaning Supplies", amount: 22.00 },
+        ];
+        
+        // Constants for the Donor table
+        const MAX_INITIAL_DONORS = 5;
+        let showAllDonors = false;
+        
+        // Constants for the Spending table
+        const MAX_INITIAL_SPENDINGS = 3;
+        let showAllSpendings = false;
+
+
+        // --- RENDERING FUNCTIONS ---
+
+        // Function to create the star rating HTML
+        function createStarRating(friendliness) {
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= friendliness) {
+                    // Full star (filled)
+                    starsHtml += `<span class="star" title="Friendliness: ${friendliness} of 5">⭐</span>`;
+                } else {
+                    // Empty star (outline)
+                    starsHtml += `<span class="star empty-star" title="Friendliness: ${friendliness} of 5">☆</span>`;
+                }
+            }
+            return `<div class="rating-table">${starsHtml}</div>`;
+        }
+        
+        // Function to render a single pet card
+        function createPetCard(pet, index) {
+            const card = document.createElement('div');
+            card.className = 'pixel-box pixel-card';
+            
+            const statusClass = pet.vaccinated ? 'vaccinated' : 'not-vaccinated';
+            const statusText = pet.vaccinated ? 'VACCINATED' : 'NOT VACCINATED';
+            
+            // Format dates, defaulting to 'N/A'
+            const vaxDate = pet.vaccinationDate || 'N/A';
+            const dewormDate = pet.dewormingDate || 'N/A';
+
+            // Generate image elements for the carousel
+            const carouselImagesHtml = pet.imageUrls.map(url => 
+                `<img src="${url}" alt="${pet.name}" class="carousel-image" onerror="this.onerror=null;this.src='https://placehold.co/200x200/555/FFF?text=Image+Error';">`
+            ).join('');
+
+            card.innerHTML = `
+                <div class="pet-card-content">
+                    <div class="carousel-container">
+                        <div class="carousel-images" id="carousel-images-${index}">
+                            ${carouselImagesHtml}
+                        </div>
+                        ${pet.imageUrls.length > 1 ? `
+                            <div class="carousel-buttons-wrapper">
+                                <button class="carousel-button" onclick="navigateCarousel(${index}, -1)">&lt;</button>
+                                <button class="carousel-button" onclick="navigateCarousel(${index}, 1)">&gt;</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <h3 style="margin-top: 0; padding-top: 0;">${pet.name} (${pet.type})</h3>
+                    <p><strong>Location:</strong> ${pet.location}</p>
+                    <p><strong>Favorite Food:</strong> ${pet.food}</p>
+                    <p><strong>Health Status:</strong> <span class="status-pill ${statusClass}">${statusText}</span></p>
+                    
+                    <!-- NEW: VACCINATION & DEWORMING DATES -->
+                    <p><strong>Last Vax:</strong> ${vaxDate}</p>
+                    <p><strong>Last Deworm:</strong> ${dewormDate}</p>
+                    
+                    <p style="margin-bottom: 0;"><strong>Friendliness:</strong></p>
+                    ${createStarRating(pet.friendliness)}
+                </div>
+            `;
+            return card;
+        }
+
+        // Main function to render the catalog
+        function renderPetCatalog(petsToRender) {
+            const catalog = document.getElementById('pet-catalog');
+            catalog.innerHTML = ''; // Clear previous content
+
+            if (petsToRender.length === 0) {
+                catalog.innerHTML = '<p style="text-align: center;">No pets found matching your criteria.</p>';
+                return;
+            }
+
+            petsToRender.forEach((pet, index) => {
+                catalog.appendChild(createPetCard(pet, index)); // Pass index for carousel ID
+            });
+            
+            // Initialize carousel tracking (currentSlide per carousel)
+            currentSlideIndexes = new Array(petsToRender.length).fill(0);
+        }
+        
+        // Function to render the Donor Spreadsheet
+        function renderDonorSpreadsheet() {
+            const body = document.getElementById('donor-table-body');
+            const button = document.getElementById('see-more-donors');
+            body.innerHTML = ''; // Clear table
+
+            const donorsToDisplay = showAllDonors ? ALL_DONATIONS : ALL_DONATIONS.slice(0, MAX_INITIAL_DONORS);
+
+            donorsToDisplay.forEach(donor => {
+                const row = body.insertRow();
+                row.insertCell().textContent = donor.name;
+                row.insertCell().textContent = donor.id;
+                row.insertCell().textContent = donor.date;
+                // Use Taka symbol (৳)
+                row.insertCell().textContent = '৳' + donor.amount.toFixed(2);
+            });
+            
+            // Update button text
+            if (ALL_DONATIONS.length > MAX_INITIAL_DONORS) {
+                button.style.display = 'block';
+                button.textContent = showAllDonors ? 'Hide Older Donors' : `See All ${ALL_DONATIONS.length} Donors`;
+            } else {
+                 button.style.display = 'none';
+            }
+        }
+        
+        // Function to render the Spending Spreadsheet
+        function renderSpendingSpreadsheet() {
+            const body = document.getElementById('spending-table-body');
+            const button = document.getElementById('see-more-spendings');
+            body.innerHTML = ''; // Clear table
+            
+            const spendingsToDisplay = showAllSpendings ? ALL_SPENDINGS : ALL_SPENDINGS.slice(0, MAX_INITIAL_SPENDINGS);
+
+            spendingsToDisplay.forEach(spending => {
+                const row = body.insertRow();
+                row.insertCell().textContent = spending.date;
+                row.insertCell().textContent = spending.reason;
+                // Use Taka symbol (৳)
+                row.insertCell().textContent = '৳' + spending.amount.toFixed(2);
+            });
+            
+            // Update button text and visibility
+            if (ALL_SPENDINGS.length > MAX_INITIAL_SPENDINGS) {
+                button.style.display = 'block';
+                button.textContent = showAllSpendings ? 'Hide Fewer Spendings' : `See All ${ALL_SPENDINGS.length} Spendings`;
+            } else {
+                 button.style.display = 'none';
+            }
+        }
+        
+        // Function to update the financial counters
+        function updateCounters() {
+            const totalDonations = ALL_DONATIONS.reduce((sum, donor) => sum + donor.amount, 0);
+            const totalSpendings = ALL_SPENDINGS.reduce((sum, spending) => sum + spending.amount, 0);
+
+            // Use Taka symbol (৳)
+            document.getElementById('donations-total').textContent = '৳' + totalDonations.toFixed(2);
+            document.getElementById('spendings-total').textContent = '৳' + totalSpendings.toFixed(2);
+        }
+
+        // --- INTERACTION FUNCTIONS ---
+        
+        // Global array to track current slide for each carousel
+        let currentSlideIndexes = [];
+
+        // Function to navigate carousel images
+        function navigateCarousel(petIndex, direction) {
+            const carouselImagesContainer = document.getElementById(`carousel-images-${petIndex}`);
+            const images = carouselImagesContainer.querySelectorAll('.carousel-image');
+            const totalImages = images.length;
+
+            if (totalImages <= 1) return; // No need to navigate if only one image
+
+            currentSlideIndexes[petIndex] = (currentSlideIndexes[petIndex] + direction + totalImages) % totalImages;
+            carouselImagesContainer.style.transform = `translateX(-${currentSlideIndexes[petIndex] * 100}%)`;
+        }
+
+
+        // Function to filter pets based on input fields
+        function filterPets() {
+            const searchName = document.getElementById('search-name').value.toLowerCase();
+            const filterType = document.getElementById('filter-type').value;
+
+            const filteredPets = ALL_PETS.filter(pet => {
+                const matchesName = pet.name.toLowerCase().includes(searchName);
+                const matchesType = filterType === '' || pet.type === filterType;
+                return matchesName && matchesType;
+            });
+
+            renderPetCatalog(filteredPets);
+        }
+        
+        // Function to toggle between showing 5 donors and all donors
+        function toggleDonors() {
+            showAllDonors = !showAllDonors;
+            renderDonorSpreadsheet();
+        }
+        
+        // Function to toggle between showing limited spendings and all spendings
+        function toggleSpendings() {
+            showAllSpendings = !showAllSpendings;
+            renderSpendingSpreadsheet();
+        }
+        
+        // Function to handle the theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const isDarkMode = body.classList.toggle('dark-mode');
+            
+            // Save preference to local storage
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+        }
+
+        // Function to load the saved theme preference
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            } else if (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                 // Optional: Set dark mode if system preference is dark and no preference is saved
+                // document.body.classList.add('dark-mode'); 
+            }
+        }
+
+        // --- INITIALIZATION ---
+
+        // Call functions to load all content when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme(); // Load theme first
+            renderPetCatalog(ALL_PETS);
+            renderDonorSpreadsheet();
+            renderSpendingSpreadsheet();
+            updateCounters();
+        });
+
+    </script>
+</body>
+</html>
+
